@@ -3,6 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
+license = "MIT"
+license-files = ["LICENSE"]
 name = "stalecheck"
 version = "0.1.0"
 description = "Audit your dependencies for staleness"
