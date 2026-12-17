@@ -8,10 +8,9 @@ package metadata, specifically the latest stable version of a package.
 import httpx
 from packaging.version import Version
 
-from stalecheck.settings import get_settings
 from stalecheck.logger import setup_logger
 
-settings = get_settings("dev")
+REQUEST_TIMEOUT = 5 # remove it in settings/.env
 
 logger = setup_logger(verbose=True)
 
@@ -29,7 +28,7 @@ def get_latest_pypi_version(package: str) -> Version | None:
     url = f"https://pypi.org/pypi/{package}/json"
     with httpx.Client() as client:
         logger.debug(f"Sent request to pypi version for {package}...")
-        r = client.get(url, timeout=settings.REQUEST_TIMEOUT)
+        r = client.get(url, timeout=REQUEST_TIMEOUT)
         logger.debug("Response from pypi retrieved")
         if r.status_code != 200:
             return None
