@@ -11,4 +11,6 @@ class Settings(BaseSettings):
         )
 
     REQUEST_TIMEOUT: int = 5
-    DEBUG: bool = True
+    DEBUG: bool = False
+
+settings = Settings()

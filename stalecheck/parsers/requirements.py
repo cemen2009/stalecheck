@@ -6,12 +6,14 @@ protocol to extract PEP 508 Requirement objects from standard pip-style
 requirements files.
 """
 
+import logging
 from pathlib import Path
 from packaging.requirements import Requirement
 
-from stalecheck.logger import setup_logger
 from stalecheck.parsers.parser import Parser
 
+
+logger = logging.getLogger(__name__)
 
 class RequirementsTxtParser(Parser):
     """
@@ -23,7 +25,6 @@ class RequirementsTxtParser(Parser):
     """
 
     def __init__(self, file: Path):
-        self.logger = setup_logger(verbose=True)
         self.file: Path = file
 
     def get_packages(self) -> list[Requirement]:
@@ -36,17 +37,17 @@ class RequirementsTxtParser(Parser):
                     continue
 
                 if line.startswith("-"):
-                    self.logger.warning(f"Skipping pip flag/option: {line}")
+                    logger.warning(f"Skipping pip flag/option: {line}")
                     continue
 
                 try:
                     req = Requirement(line)
                     reqs.append(req)
-                    self.logger.debug(
+                    logger.debug(
                         f"Parsed requirement: {req.name} ({req.specifier})"
                     )
                 except Exception as e:
-                    self.logger.error(f"Failed to parse line {line}: {str(e)}")
+                    logger.error(f"Failed to parse line {line}: {str(e)}")
 
         return reqs
 

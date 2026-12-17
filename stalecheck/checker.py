@@ -6,24 +6,23 @@ for analyzing package dependency files to identify outdated or 'stale'
 dependencies.
 """
 
+import logging
 from packaging.requirements import Requirement
 from packaging.version import Version
 from pathlib import Path
 
-from stalecheck.logger import setup_logger
 from .models import Package, VersionSeverity
 from .parsers import get_parser
 from .registries import get_registry, Registry
 
+
+logger = logging.getLogger(__name__)
 
 class Checker:
     """
     Coordinates the process of parsing dependency files and checking
     their version status against remote package registries.
     """
-
-    def __init__(self):
-        self.logger = setup_logger(verbose=True)
 
     def run(self, file: Path) -> list[Package]:
         get_latest_version_of_package = get_registry(Registry.pypi)

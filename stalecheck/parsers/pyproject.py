@@ -1,15 +1,16 @@
 from pathlib import Path
 import tomllib
+import logging
 
 from packaging.requirements import Requirement
 
-from stalecheck.logger import setup_logger
 from stalecheck.parsers.parser import Parser
 
 
+logger = logging.getLogger(__name__)
+
 class PyProjectParser(Parser):
     def __init__(self, file: Path):
-        self.logger = setup_logger(verbose=True)
         self.file: Path = file
 
     def get_packages(self) -> list[Requirement]:
@@ -25,14 +26,14 @@ class PyProjectParser(Parser):
 
         pep621_reqs = data.get("project", {}).get("dependencies", [])
         if pep621_reqs:
-            self.logger.debug("PEP 621 requirements are listed in pyproject.toml")
+            logger.debug("PEP 621 requirements are listed in pyproject.toml")
             reqs += pep621_reqs
         else:
-            self.logger.debug("No PEP 621 requirements are listed in pyproject.toml")
+            logger.debug("No PEP 621 requirements are listed in pyproject.toml")
 
         poetry_reqs = data.get("tool", {}).get("poetry", {}).get("dependencies", {})
         if poetry_reqs:
-            self.logger.debug("Poetry requirements are listed in pyproject.toml")
+            logger.debug("Poetry requirements are listed in pyproject.toml")
 
             for name, version in poetry_reqs.items():
                 if name == "python":
@@ -41,6 +42,6 @@ class PyProjectParser(Parser):
                 # convert poetry dict format `pkg = version` to PEP 508 string `pkg==version`
                 reqs.append(f"{name}=={version}" if isinstance(version, str) else name)
         else:
-            self.logger.debug("No poetry requirements are listed in pyproject.toml")
+            logger.debug("No poetry requirements are listed in pyproject.toml")
 
         return [Requirement(req) for req in reqs]
